@@ -21,7 +21,7 @@
   "main": "dist/setup/index.js",
   "scripts": {
     "check": "oxlint . && oxfmt --check . && tsc && node --test tests/*.test.mjs",
-    "package": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && rolldown -c"
+    "package": "rolldown -c"
   },
   "dependencies": {
     "@actions/cache": "6.3.0",
