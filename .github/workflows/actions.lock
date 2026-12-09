@@ -16,7 +16,7 @@ workflows:
     '.github/workflows/renovate.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/create-github-app-token@v3.4.0'
-        - 'renovatebot/github-action@v46.3.14'
+        - 'renovatebot/github-action@v48.0.1'
     '.github/workflows/test.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.3.0'
@@ -52,8 +52,8 @@ dependencies:
         commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         owner_id: 44036562
         repo_id: 192625955
-    'renovatebot/github-action@v46.3.14':
-        ref: 'v46.3.14'
-        commit: 'sha1-acdd6bda8b035c99ce59d5675816af2aa65a1774'
+    'renovatebot/github-action@v48.0.1':
+        ref: 'v48.0.1'
+        commit: 'sha1-6ade2f452bcca36cb9f578a9ca21cb1f16894fa5'
         owner_id: 38656520
         repo_id: 252754603
