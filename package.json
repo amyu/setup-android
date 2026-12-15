@@ -32,9 +32,9 @@
   },
   "devDependencies": {
     "@types/node": "24.19.4",
-    "oxfmt": "0.80.0",
-    "oxlint": "1.95.0",
-    "oxlint-tsgolint": "7.0.2008",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
+    "oxlint-tsgolint": "7.0.2009",
     "rolldown": "1.4.0",
     "typescript": "7.0.2"
   },
