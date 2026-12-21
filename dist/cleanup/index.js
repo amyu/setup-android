@@ -19146,13 +19146,13 @@ var Matcher$1 = class {
 		return show(this.#start);
 	}
 };
-// node_modules/.pnpm/minimatch@11.0.8/node_modules/minimatch/dist/esm/assert-valid-pattern.js
+// node_modules/.pnpm/minimatch@11.0.13/node_modules/minimatch/dist/esm/assert-valid-pattern.js
 const MAX_PATTERN_LENGTH = 65536;
 const assertValidPattern = (pattern) => {
 	if (typeof pattern !== "string") throw new TypeError("invalid pattern");
 	if (pattern.length > MAX_PATTERN_LENGTH) throw new TypeError("pattern is too long");
 };
-// node_modules/.pnpm/minimatch@11.0.8/node_modules/minimatch/dist/esm/escape.js
+// node_modules/.pnpm/minimatch@11.0.13/node_modules/minimatch/dist/esm/escape.js
 /**
 * Escape all magic characters in a glob pattern.
 *
@@ -19176,7 +19176,7 @@ const escape$1 = (s, { windowsPathsNoEscape = false, magicalBraces = false } = {
 	if (c === "!") return (windowsPathsNoEscape ? "@(!)" : "\\!") + e.slice(1);
 	return e;
 };
-// node_modules/.pnpm/minimatch@11.0.8/node_modules/minimatch/dist/esm/unescape.js
+// node_modules/.pnpm/minimatch@11.0.13/node_modules/minimatch/dist/esm/unescape.js
 /**
 * Un-escape a string that has been escaped with {@link escape}.
 *
@@ -19201,12 +19201,13 @@ const unescape = (s, { windowsPathsNoEscape = false, magicalBraces = true } = {}
 		windowsPathsNoEscape,
 		magicalBraces
 	});
-	if (magicalBraces) return windowsPathsNoEscape ? s.replace(/\[([^/\\])\]/g, "$1") : s.replace(/((?!\\).|^)\[([^/\\])\]/g, "$1$2").replace(/\\([^/])/g, "$1");
-	return windowsPathsNoEscape ? s.replace(/\[([^/\\{}])\]/g, "$1") : s.replace(/((?!\\).|^)\[([^/\\{}])\]/g, "$1$2").replace(/\\([^/{}])/g, "$1");
+	if (magicalBraces) return windowsPathsNoEscape ? s.replace(/\[([^/\\])\]/g, "$1") : s.replace(/\\.|\[([^/\\])\]/g, (match, value) => value ?? match).replace(/\\([^/])/g, "$1");
+	return windowsPathsNoEscape ? s.replace(/\[([^/\\{}])\]/g, "$1") : s.replace(/\\.|\[([^/\\{}])\]/g, (match, value) => value ?? match).replace(/\\([^/{}])/g, "$1");
 };
-// node_modules/.pnpm/minimatch@11.0.8/node_modules/minimatch/dist/esm/index.js
+// node_modules/.pnpm/minimatch@11.0.13/node_modules/minimatch/dist/esm/index.js
 const DEFAULT_BRACE_EXPAND_MAX = 1e5;
 const DEFAULT_GLOB_STAR_RECURSION_MAX = 200;
+const limit = (v) => Number.isFinite(v) ? v : void 0;
 const AWE_KEY = "allowWindowsEscape";
 const minimatch = (p, pattern, options) => {
 	assertValidPattern(pattern);
@@ -19246,6 +19247,7 @@ const booleanWeights = new Map(Object.keys({
 	preserveMultipleSlashes: 0,
 	windowsNoMagicRoot: 0
 }).map((k, i) => [k, 24 * 3 ** i]));
+const jsonKey = (o) => JSON.stringify(copyOptions(o), (_, v) => typeof v === "string" ? "s" + v : typeof v === "number" && !Number.isFinite(v) ? "n" + v : v);
 const optionsKey = (o) => {
 	let n = 0;
 	let wpe = false;
@@ -19264,7 +19266,7 @@ const optionsKey = (o) => {
 				if (p === "darwin") n += 3;
 				else if (p === "win32") n += 6;
 				else if (p === "linux") n += 9;
-				else return JSON.stringify(o);
+				else return jsonKey(o);
 				break;
 			}
 			case "optimizationLevel":
@@ -19272,13 +19274,13 @@ const optionsKey = (o) => {
 				n += v >= 2 ? 1 : v >= 1 ? 0 : 2;
 				break;
 			case "braceExpandMax":
-				if (v !== void 0 && v !== DEFAULT_BRACE_EXPAND_MAX) return JSON.stringify(o);
+				if ((limit(v) ?? DEFAULT_BRACE_EXPAND_MAX) !== DEFAULT_BRACE_EXPAND_MAX) return jsonKey(o);
 				break;
 			case "maxGlobstarRecursion":
-				if (v !== void 0 && v !== DEFAULT_GLOB_STAR_RECURSION_MAX) return JSON.stringify(o);
+				if ((limit(v) ?? DEFAULT_GLOB_STAR_RECURSION_MAX) !== DEFAULT_GLOB_STAR_RECURSION_MAX) return jsonKey(o);
 				break;
 			case "normalize":
-				if (v !== void 0) return JSON.stringify(o);
+				if (v !== void 0) return jsonKey(o);
 				break;
 			default: n += (booleanWeights.get(k) ?? 0) * tri(v);
 		}
@@ -19286,12 +19288,14 @@ const optionsKey = (o) => {
 	return wpe ? n + 12 : n;
 };
 const copyOptions = (o) => {
-	const copy = {};
+	const copy = Object.create(null);
 	for (const k in o) copy[k] = o[k];
 	return copy;
 };
+const noOptions = {};
 const cachedMinimatch = (pattern, options) => {
-	const key = options ? optionsKey(options) : 0;
+	options ||= noOptions;
+	const key = optionsKey(options);
 	let mm = cache.get(key)?.get(pattern);
 	if (mm) return mm;
 	mm = oldCache.get(key)?.get(pattern) ?? new Minimatch(pattern, copyOptions(options));
@@ -19310,7 +19314,6 @@ const cachedMinimatch = (pattern, options) => {
 	cacheTotalWeight += weight;
 	return mm;
 };
-/* c8 ignore start */
 const defaultPlatform = typeof process === "object" && process ? process.env?.__MINIMATCH_TESTING_PLATFORM__ || process.platform : "posix";
 const path = {
 	win32: { sep: "\\" },
@@ -19354,11 +19357,25 @@ const braceExpand = (pattern, options = {}) => {
 	if (options.nobrace || !/\{(?:(?!\{).)*\}/.test(pattern)) return [pattern];
 	let p = pattern.replace(/\\\\/g, "\\\\\\\\");
 	if (options.windowsPathsNoEscape || options[AWE_KEY] === false) p = p.replace(/\[([{}])\]/g, "[\\$1]");
-	return expand(p, { max: options.braceExpandMax });
+	return expand(p, { max: limit(options.braceExpandMax) });
 };
 minimatch.braceExpand = braceExpand;
 const RANGE_MIN = 100;
 const rangeRe = /(?<![\\$])\{(-?\d+)\.\.(-?\d+)\}/g;
+const inRepeatOrNegExt = (portion, mark) => {
+	const stack = [];
+	for (let i = 0; i < portion.length; i++) {
+		const c = portion.charAt(i);
+		if (c === "\\") i++;
+		else if (c === mark) {
+			if (stack.some((t) => t !== "@" && t !== "?")) return true;
+		} else if (portion.charAt(i + 1) === "(" && "!?+*@".includes(c)) {
+			stack.push(c);
+			i++;
+		} else if (c === ")") stack.pop();
+	}
+	return false;
+};
 const match = (list, pattern, options = {}) => {
 	const mm = new Minimatch(pattern, options);
 	list = list.filter((f) => mm.match(f));
@@ -19427,7 +19444,8 @@ const extSafe = (pattern) => {
 			if (++i === pattern.length) return false;
 		} else if (c === "[") {
 			const close = classEnd(pattern, i);
-			if (close !== -1) i = close;
+			if (close === -1) return false;
+			i = close;
 		} else if ("+@!?*".includes(c) && pattern.charAt(i + 1) === "(") {
 			depth++;
 			i++;
@@ -19508,7 +19526,7 @@ var Minimatch = class {
 		assertValidPattern(pattern);
 		options = options || {};
 		this.options = options;
-		this.maxGlobstarRecursion = options.maxGlobstarRecursion ?? DEFAULT_GLOB_STAR_RECURSION_MAX;
+		this.maxGlobstarRecursion = limit(options.maxGlobstarRecursion) ?? DEFAULT_GLOB_STAR_RECURSION_MAX;
 		this.pattern = pattern;
 		this.platform = options.platform || defaultPlatform;
 		this.isWindows = this.platform === "win32";
@@ -19866,7 +19884,7 @@ var Minimatch = class {
 		return parts.length === 0 ? [""] : parts;
 	}
 	firstPhasePreProcess(globParts) {
-		const { braceExpandMax = DEFAULT_BRACE_EXPAND_MAX } = this.options;
+		const braceExpandMax = limit(this.options.braceExpandMax) ?? DEFAULT_BRACE_EXPAND_MAX;
 		let splitCells = 0;
 		const maxSplitCells = 1e6;
 		let didSomething = false;
@@ -20036,7 +20054,7 @@ var Minimatch = class {
 			}
 			return partial || sawSome;
 		}
-		return !!this.#matchGlobStarBodySections(file, segments, file.length - fileTailMatch, fileIndex, 0, partial, 0, !!fileTailMatch, /* @__PURE__ */ new Set());
+		return !!this.#matchGlobStarBodySections(file, segments, file.length - fileTailMatch, fileIndex, 0, partial, 0, !!fileTailMatch, new Array(segments.length).fill(-1));
 	}
 	#getGlobstarParts(pattern, partial, patternIndex) {
 		let byStart = this.#globstarParts.get(pattern);
@@ -20090,9 +20108,8 @@ var Minimatch = class {
 		const [body, need] = bs;
 		const after = partial ? fileLength : fileLength - need;
 		while (fileIndex <= after) {
-			const key = bodyIndex * (file.length + 1) + fileIndex;
-			if (tried.has(key)) return false;
-			tried.add(key);
+			if (fileIndex <= tried[bodyIndex]) return false;
+			tried[bodyIndex] = fileIndex;
 			if (this.#matchOne(file, body, partial, fileIndex, 0, fileIndex + body.length) && globStarDepth < this.maxGlobstarRecursion) {
 				const sub = this.#matchGlobStarBodySections(file, bodySegments, fileLength, fileIndex + body.length, bodyIndex + 1, partial, globStarDepth + 1, sawTail, tried);
 				if (sub !== false) return sub;
@@ -20112,16 +20129,13 @@ var Minimatch = class {
 		for (fi = fileIndex, pi = patternIndex, fl = Math.min(fileEnd, file.length), pl = pattern.length; fi < fl && pi < pl; fi++, pi++) {
 			let p = pattern[pi];
 			let f = file[fi];
-			/* c8 ignore start */
 			if (p === false || p === GLOBSTAR) return false;
-			/* c8 ignore stop */
 			if (!portionMatch(p, f)) return false;
 		}
 		if (fi === fl && pi === pl) return true;
 		else if (fi === fl) return partial;
 		else if (pi === pl) return fi === fl - 1 && file[fi] === "";
 		else throw new Error("wtf?");
-		/* c8 ignore stop */
 	}
 	braceExpand() {
 		return braceExpand(this.pattern, this.options);
@@ -20145,6 +20159,7 @@ var Minimatch = class {
 		for (const p of set) for (const portion of p.split("/")) {
 			const c = portion.indexOf("[");
 			if (c !== -1 && c < portion.lastIndexOf(mark)) return this.braceExpand();
+			if (!this.options.noext && inRepeatOrNegExt(portion, mark)) return this.braceExpand();
 		}
 		this.#rangeMark = mark;
 		return set;
@@ -20213,7 +20228,6 @@ var Minimatch = class {
 		return minimatch.defaults(def).Minimatch;
 	}
 };
-/* c8 ignore stop */
 minimatch.Minimatch = Minimatch;
 minimatch.escape = escape$1;
 minimatch.unescape = unescape;
