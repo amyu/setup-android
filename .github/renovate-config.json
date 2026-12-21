@@ -9,6 +9,7 @@
     "^pnpm install --frozen-lockfile$",
     "^pnpm run check$",
     "^pnpm run package$",
-    "^node scripts/update-command-line-tools-checksums\\.mjs$"
+    "^node scripts/update-command-line-tools-checksums\\.mjs$",
+    "^node scripts/update-gradle-checksum\\.mjs$"
   ]
 }

@@ -47,6 +47,16 @@
   },
   "packageRules": [
     {
+      "matchManagers": ["gradle-wrapper"],
+      "matchFileNames": ["sample-android-project/gradle/wrapper/gradle-wrapper.properties"],
+      // Refresh the checksum without granting Renovate permission to execute the Gradle wrapper.
+      "postUpgradeTasks": {
+        "commands": ["node scripts/update-gradle-checksum.mjs"],
+        "installTools": { "node": {} },
+        "fileFilters": ["sample-android-project/gradle/wrapper/gradle-wrapper.properties"],
+      },
+    },
+    {
       "matchDatasources": ["custom.android-command-line-tools"],
       // The download links include the build number but have no release timestamp.
       "minimumReleaseAgeBehaviour": "timestamp-optional",
