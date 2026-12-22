@@ -1,17 +1,17 @@
-import { defineConfig } from "rolldown";
+import { defineConfig, type RolldownOptions } from "rolldown";
 
-const createConfig = (input: string, file: string) => ({
-  input,
-  output: {
-    file,
-    format: "esm" as const,
-    sourcemap: true,
-  },
-  platform: "node" as const,
-  tsconfig: "tsconfig.json",
-});
-
-export default defineConfig([
-  createConfig("src/setup-android.ts", "dist/setup/index.js"),
-  createConfig("src/cleanup-android.ts", "dist/cleanup/index.js"),
-]);
+export default defineConfig(
+  ["setup", "cleanup"].map<RolldownOptions>((entry, index) => ({
+    input: `src/${entry}-android.ts`,
+    platform: "node",
+    tsconfig: "tsconfig.json",
+    output: {
+      dir: "dist",
+      entryFileNames: `${entry}/index.js`,
+      // Both bundles share dist, so only the first build should empty it.
+      cleanDir: index === 0,
+      format: "esm",
+      sourcemap: true,
+    },
+  })),
+);
