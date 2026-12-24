@@ -18321,7 +18321,7 @@ function expand_(str, max, maxLength, maxDepth, depth, maxRewrites, budget, isTo
 	}
 	return acc;
 }
-// node_modules/.pnpm/@isaacs+nonrecursive-glob-match@1.1.0/node_modules/@isaacs/nonrecursive-glob-match/dist/esm/numeric-range.js
+// node_modules/.pnpm/@isaacs+nonrecursive-glob-match@1.1.4/node_modules/@isaacs/nonrecursive-glob-match/dist/esm/numeric-range.js
 const digit = (a, b) => a === b ? {
 	t: "lit",
 	ch: String(a)
@@ -18331,12 +18331,17 @@ const digit = (a, b) => a === b ? {
 };
 const prefix$1 = (d, alts) => alts.map((s) => [digit(d, d), ...s]);
 const fixed = (a, b) => {
+	let i = 0;
+	while (i < a.length && a[i] === b[i]) i++;
+	if (i) {
+		const head = Array.from(a.slice(0, i), (d) => digit(+d, +d));
+		return fixed(a.slice(i), b.slice(i)).map((s) => [...head, ...s]);
+	}
 	if (!a) return [[]];
 	let lo = +a[0];
 	let hi = +b[0];
 	const ra = a.slice(1);
 	const rb = b.slice(1);
-	if (lo === hi) return prefix$1(lo, fixed(ra, rb));
 	const zeros = "0".repeat(ra.length);
 	const nines = "9".repeat(ra.length);
 	const out = [];
@@ -18385,7 +18390,7 @@ const numericRange = (loStr, hiStr) => {
 	if (hi >= 0) out.push(...nonneg(Math.max(lo, 0), hi, width));
 	return out;
 };
-// node_modules/.pnpm/@isaacs+nonrecursive-glob-match@1.1.0/node_modules/@isaacs/nonrecursive-glob-match/dist/esm/parse-class.js
+// node_modules/.pnpm/@isaacs+nonrecursive-glob-match@1.1.4/node_modules/@isaacs/nonrecursive-glob-match/dist/esm/parse-class.js
 const posixClasses = {
 	"[:alnum:]": ["\\p{L}\\p{Nl}\\p{Nd}"],
 	"[:alpha:]": ["\\p{L}\\p{Nl}"],
@@ -18410,9 +18415,7 @@ const parseClass = (glob, position, nocase = false, form) => {
 		return [...n].length === 1 ? n : c;
 	};
 	const pos = position;
-	/* c8 ignore start */
 	if (glob.charAt(pos) !== "[") throw new Error("not in a brace expression");
-	/* c8 ignore stop */
 	const ranges = [];
 	const negs = [];
 	let i = pos + 1;
@@ -18478,7 +18481,7 @@ const parseClass = (glob, position, nocase = false, form) => {
 	const comb = "^" + (ranges.length && negs.length ? "(" + sranges + "|" + snegs + ")" : ranges.length ? sranges : snegs);
 	return [new RegExp(comb, nocase ? "iu" : "u"), endPos - pos];
 };
-// node_modules/.pnpm/@isaacs+nonrecursive-glob-match@1.1.0/node_modules/@isaacs/nonrecursive-glob-match/dist/esm/index.js
+// node_modules/.pnpm/@isaacs+nonrecursive-glob-match@1.1.4/node_modules/@isaacs/nonrecursive-glob-match/dist/esm/index.js
 const MATCH = {
 	t: "match",
 	id: 0
@@ -18707,7 +18710,15 @@ var State = class {
 		return !this.threads.length && !this.match && !this.runs.length;
 	}
 };
+let work = 0;
+let maxWork = 0;
+const WORK_PER_CHAR_NODE = 16;
+const MAX_WORK = 1 << 22;
+const tick = (n = 1) => {
+	if ((work += n) > maxWork) throw new RangeError("pattern is too complex to match");
+};
 const sameState = (a, b) => {
+	tick();
 	if (a.ids.length !== b.ids.length) return false;
 	if (a.runs.length !== b.runs.length) return false;
 	if (a.ids.some((id, i) => id !== b.ids[i])) return false;
@@ -18731,6 +18742,7 @@ var Sim = class {
 		return new State(++this.#marks.gen);
 	}
 	done(state) {
+		tick(state.threads.length + 1);
 		state.ids = state.threads.map((n) => n.id).sort((a, b) => a - b);
 		if (state.match) state.ids.unshift(MATCH.id);
 		return state;
@@ -18752,6 +18764,7 @@ var Sim = class {
 		return top && (this.dots || this.dotStart && i === 0);
 	}
 	add(state, node, i, top) {
+		tick();
 		switch (node.t) {
 			case "split":
 				if (!this.#visit(state, node)) return;
@@ -18812,6 +18825,7 @@ var Sim = class {
 	}
 };
 const stateKey = (state) => {
+	tick(state.ids.length + 1);
 	const ids = state.ids.join();
 	if (!state.runs.length) return ids;
 	return `${ids}|${state.runs.map((r) => `${r.neg.id}(${stateKey(r.state)})`).sort().join("|")}`;
@@ -18891,6 +18905,8 @@ const linear = (start) => {
 	return nodes;
 };
 const testLinear = (nodes, chars, start, end) => {
+	let lastStar = nodes.length - 1;
+	while (lastStar >= 0 && nodes[lastStar].t !== "star") lastStar--;
 	let ni = 0;
 	let ci = start;
 	let starNi = -1;
@@ -18898,6 +18914,13 @@ const testLinear = (nodes, chars, start, end) => {
 	while (ci < end) {
 		const n = nodes[ni];
 		if (n?.t === "star") {
+			if (ni === lastStar) {
+				const at = end - (nodes.length - ++ni);
+				if (at < ci) return false;
+				ci = at;
+				starNi = -1;
+				continue;
+			}
 			starNi = ni++;
 			starCi = ci;
 			continue;
@@ -19062,6 +19085,8 @@ var Matcher$1 = class {
 			return testLinear(this.#linear, chars, prefix, end);
 		}
 		chars ??= codePoints(s);
+		work = 0;
+		maxWork = Math.min(WORK_PER_CHAR_NODE * (chars.length + 1) * this.#size, MAX_WORK);
 		if (s === "." || s === "..") {
 			this.#marks ??= marks(this.#size);
 			const sim = this.#dotsSim ??= new Sim(true, false, this.#marks);
@@ -19087,13 +19112,13 @@ var Matcher$1 = class {
 		return show(this.#start);
 	}
 };
-// node_modules/.pnpm/minimatch@11.0.13/node_modules/minimatch/dist/esm/assert-valid-pattern.js
+// node_modules/.pnpm/minimatch@11.0.15/node_modules/minimatch/dist/esm/assert-valid-pattern.js
 const MAX_PATTERN_LENGTH = 65536;
 const assertValidPattern = (pattern) => {
 	if (typeof pattern !== "string") throw new TypeError("invalid pattern");
 	if (pattern.length > MAX_PATTERN_LENGTH) throw new TypeError("pattern is too long");
 };
-// node_modules/.pnpm/minimatch@11.0.13/node_modules/minimatch/dist/esm/escape.js
+// node_modules/.pnpm/minimatch@11.0.15/node_modules/minimatch/dist/esm/escape.js
 /**
 * Escape all magic characters in a glob pattern.
 *
@@ -19117,7 +19142,7 @@ const escape$1 = (s, { windowsPathsNoEscape = false, magicalBraces = false } = {
 	if (c === "!") return (windowsPathsNoEscape ? "@(!)" : "\\!") + e.slice(1);
 	return e;
 };
-// node_modules/.pnpm/minimatch@11.0.13/node_modules/minimatch/dist/esm/unescape.js
+// node_modules/.pnpm/minimatch@11.0.15/node_modules/minimatch/dist/esm/unescape.js
 /**
 * Un-escape a string that has been escaped with {@link escape}.
 *
@@ -19145,7 +19170,7 @@ const unescape = (s, { windowsPathsNoEscape = false, magicalBraces = true } = {}
 	if (magicalBraces) return windowsPathsNoEscape ? s.replace(/\[([^/\\])\]/g, "$1") : s.replace(/\\.|\[([^/\\])\]/g, (match, value) => value ?? match).replace(/\\([^/])/g, "$1");
 	return windowsPathsNoEscape ? s.replace(/\[([^/\\{}])\]/g, "$1") : s.replace(/\\.|\[([^/\\{}])\]/g, (match, value) => value ?? match).replace(/\\([^/{}])/g, "$1");
 };
-// node_modules/.pnpm/minimatch@11.0.13/node_modules/minimatch/dist/esm/index.js
+// node_modules/.pnpm/minimatch@11.0.15/node_modules/minimatch/dist/esm/index.js
 const DEFAULT_BRACE_EXPAND_MAX = 1e5;
 const DEFAULT_GLOB_STAR_RECURSION_MAX = 200;
 const limit = (v) => Number.isFinite(v) ? v : void 0;
@@ -19163,12 +19188,17 @@ const cacheMax = 256;
 const cacheMaxWeight = 32768;
 const cacheMaxEntryWeight = 4096;
 const cacheWeight = (mm) => {
-	let w = mm.pattern.length;
-	for (const s of mm.globSet) {
-		w += s.length + 1;
-		if (w > cacheMaxEntryWeight) break;
+	let s = 0;
+	for (const g of mm.globSet) {
+		s += g.length + 1;
+		if (s > cacheMaxEntryWeight) return s;
 	}
-	return w;
+	let r = 0;
+	for (const parts of mm.globParts) {
+		for (const p of parts) r += p.length + 1;
+		if (r > cacheMaxEntryWeight) return r;
+	}
+	return mm.pattern.length + Math.max(s, r);
 };
 const tri = (v) => v === void 0 ? 0 : v ? 2 : 1;
 const booleanWeights = new Map(Object.keys({
