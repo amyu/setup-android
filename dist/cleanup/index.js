@@ -18061,7 +18061,7 @@ function match(patterns, itemPath) {
 function partialMatch(patterns, itemPath) {
 	return patterns.some((x) => !x.negate && x.partialMatch(itemPath));
 }
-// node_modules/.pnpm/minimatch@11.0.18/node_modules/minimatch/dist/esm/index.min.js
+// node_modules/.pnpm/minimatch@11.0.19/node_modules/minimatch/dist/esm/index.min.js
 const e = (e, r, i) => {
 	let a = e instanceof RegExp ? t(e, i) : e, o = r instanceof RegExp ? t(r, i) : r, s = a !== null && o != null && n(a, o, i);
 	return s && {
@@ -18815,14 +18815,17 @@ const N = (e) => {
 	if (typeof e != `string`) throw TypeError(`invalid pattern`);
 	if (e.length > 65536) throw TypeError(`pattern is too long`);
 };
-const rr = (e, { windowsPathsNoEscape: t = !1, magicalBraces: n = !1 } = {}) => {
-	let r = n ? t ? e.replace(/[?*()[\]{}]/g, `[$&]`) : e.replace(/[?*()[\]\\{}]/g, `\\$&`) : t ? e.replace(/[?*()[\]]/g, `[$&]`) : e.replace(/[?*()[\]\\]/g, `\\$&`), i = r.charAt(0);
-	return i === `#` ? (t ? `[#]` : `\\#`) + r.slice(1) : i === `!` ? (t ? `@(!)` : `\\!`) + r.slice(1) : r;
+const rr = (e, { windowsPathsNoEscape: t = !1, allowWindowsEscape: n, magicalBraces: r = !1 } = {}) => {
+	let i = t || n === !1, a = r ? i ? e.replace(/[?*()[\]{}]/g, `[$&]`) : e.replace(/[?*()[\]\\{}]/g, `\\$&`) : i ? e.replace(/[?*()[\]]/g, `[$&]`) : e.replace(/[?*()[\]\\]/g, `\\$&`), o = a.charAt(0);
+	return o === `#` ? (i ? `[#]` : `\\#`) + a.slice(1) : o === `!` ? (i ? `@(!)` : `\\!`) + a.slice(1) : a;
 };
-const P = (e, { windowsPathsNoEscape: t = !1, magicalBraces: n = !0 } = {}) => t && e.startsWith(`@(!)`) ? `!` + P(e.slice(4), {
-	windowsPathsNoEscape: t,
-	magicalBraces: n
-}) : n ? t ? e.replace(/\[([^/\\])\]/g, `$1`) : e.replace(/\\.|\[([^/\\])\]/g, (e, t) => t ?? e).replace(/\\([^/])/g, `$1`) : t ? e.replace(/\[([^/\\{}])\]/g, `$1`) : e.replace(/\\.|\[([^/\\{}])\]/g, (e, t) => t ?? e).replace(/\\([^/{}])/g, `$1`);
+const P = (e, { windowsPathsNoEscape: t = !1, allowWindowsEscape: n, magicalBraces: r = !0 } = {}) => {
+	let i = t || n === !1;
+	return i && e.startsWith(`@(!)`) ? `!` + P(e.slice(4), {
+		windowsPathsNoEscape: i,
+		magicalBraces: r
+	}) : r ? i ? e.replace(/\[([^/\\])\]/g, `$1`) : e.replace(/\\.|\[([^/\\])\]/g, (e, t) => t ?? e).replace(/\\([^/])/g, `$1`) : i ? e.replace(/\[([^/\\{}])\]/g, `$1`) : e.replace(/\\.|\[([^/\\{}])\]/g, (e, t) => t ?? e).replace(/\\([^/{}])/g, `$1`);
+};
 const F = 1e5;
 const I = (e) => Number.isFinite(e) ? e : void 0;
 const L = `allowWindowsEscape`;
@@ -18989,7 +18992,7 @@ const ci = (e, t) => {
 	return -1;
 };
 const li = (e, t) => {
-	if (!t && (e === `+()` || e === `@()`)) return e;
+	if (!t && /^[?*+@]\(\)$/.test(e)) return e;
 	let n = ``;
 	for (let r = 0; r < e.length; r++) {
 		let i = e.charAt(r);
@@ -19144,8 +19147,8 @@ var $ = class {
 			this.empty = !0;
 			return;
 		}
-		this.parseNegate(), this.globSet = [...new Set(this.#T())];
-		let n = this.globSet.map((e) => this.#E(e));
+		this.parseNegate(), this.globSet = [...new Set(this.#E())];
+		let n = this.globSet.map((e) => this.#D(e));
 		this.globParts = this.preprocess(n), this.#c = !0;
 		let r = this.globParts.map((e, t, n) => {
 			if (this.isWindows && this.windowsNoMagicRoot) {
@@ -19179,7 +19182,7 @@ var $ = class {
 				for (let e of n.values()) {
 					if (e.length < 2) continue;
 					let [t, ...n] = e, i = `@(${e.map((e) => this.globParts[e][r]).join(`|`)})`;
-					if (!(ui(i) > 256)) {
+					if (!(i.length > 65536 || ui(i) > 256)) {
 						this.globParts[t][r] = i, this.set[t][r] = this.parse(i);
 						for (let e of n) a.add(e);
 					}
@@ -19315,7 +19318,7 @@ var $ = class {
 		return t?.f === e && t.isWindows === this.isWindows && t.preserveMultipleSlashes === this.preserveMultipleSlashes && t.normalize === this.#r ? t : void 0;
 	}
 	#v(e) {
-		let { isWindows: t, preserveMultipleSlashes: n } = this, r = this.#E(t ? e.split(`\\`).join(`/`) : e), i = this.#r;
+		let { isWindows: t, preserveMultipleSlashes: n } = this, r = this.#D(t ? e.split(`\\`).join(`/`) : e), i = this.#r;
 		return i && (r = r.map((e) => e.normalize(i))), ta = {
 			f: e,
 			isWindows: t,
@@ -19324,20 +19327,23 @@ var $ = class {
 			parts: r
 		};
 	}
-	#y(e) {
+	#y(e, t) {
+		return this.isWindows && t === 2 && e[t] === `.` && e[0] === `` && e[1] === ``;
+	}
+	#b(e) {
 		let t = [...e], n = !1;
 		do {
 			if (n = !1, !this.preserveMultipleSlashes) {
 				for (let e = 1; e < t.length - 1; e++) {
 					let r = t[e];
-					e === 1 && r === `` && t[0] === `` || r !== `.` && r !== `` || (n = !0, t.splice(e, 1), e--);
+					e === 1 && r === `` && t[0] === `` || this.#y(t, e) || (r === `.` || r === ``) && (n = !0, t.splice(e, 1), e--);
 				}
 				t[0] === `.` && t.length === 2 && (t[1] === `.` || t[1] === ``) && (n = !0, t.pop());
 			}
 			let e = this.#f(t) + 1, r = e;
 			for (; (r = t.indexOf(`..`, r + 1)) !== -1;) {
 				let i = t[r - 1];
-				i && i !== `.` && i !== `..` && i !== `**` && (n = !0, t.splice(r - 1, 2), r = Math.max(r - 2, e));
+				i && i !== `.` && i !== `..` && (n = !0, t.splice(r - 1, 2), r = Math.max(r - 2, e));
 			}
 		} while (n);
 		return t.length === 0 ? [``] : t;
@@ -19363,7 +19369,7 @@ var $ = class {
 				if (!this.preserveMultipleSlashes) {
 					for (let e = 1; e < i.length - 1; e++) {
 						let t = i[e];
-						e === 1 && t === `` && i[0] === `` || t !== `.` && t !== `` || (r = !0, i.splice(e, 1), e--);
+						e === 1 && t === `` && i[0] === `` || this.#y(i, e) || (t === `.` || t === ``) && (r = !0, i.splice(e, 1), e--);
 					}
 					i[0] === `.` && i.length === 2 && (i[1] === `.` || i[1] === ``) && (r = !0, i.pop());
 				}
@@ -19399,7 +19405,7 @@ var $ = class {
 				for (let t of n) {
 					let n = e[t];
 					if (n !== `*`) {
-						if (!n || n === `**` || !i && n.startsWith(`.`)) {
+						if (!n || n === `**` || n === `.` || n === `..` || !i && n.startsWith(`.`)) {
 							a = !1;
 							break;
 						}
@@ -19417,7 +19423,7 @@ var $ = class {
 		for (let r = 0; r < e.length && e.charAt(r) === `!`; r++) t = !t, n++;
 		n && (this.pattern = e.slice(n)), this.negate = t;
 	}
-	#b(e, t, n, r) {
+	#x(e, t, n, r) {
 		let i = 0, a = 0, o = this.isWindows ? oa(t) : -1, s = o === -1 ? -1 : oa(n);
 		if (s !== -1) {
 			let e = n[s], r = n[s + 1];
@@ -19429,22 +19435,22 @@ var $ = class {
 				t.toLowerCase() === r.toLowerCase() && (a = l + 1, i = c + 1);
 			}
 		}
-		return e = t, n.includes(G) ? this.#x(e, n, r, i, a) : this.#w(e, n, r, i, a);
+		return e = t, n.includes(G) ? this.#S(e, n, r, i, a) : this.#T(e, n, r, i, a);
 	}
-	#x(e, t, n, r, i) {
-		let { head: a, body: o, tail: s, segments: c } = this.#S(t, n, i);
+	#S(e, t, n, r, i) {
+		let { head: a, body: o, tail: s, segments: c } = this.#C(t, n, i);
 		if (a.length) {
 			let t = r + a.length;
-			if (!this.#w(e, a, n, r, 0, t)) return !1;
+			if (!this.#T(e, a, n, r, 0, t)) return !1;
 			r += a.length, i += a.length;
 		}
 		let l = 0;
 		if (s.length) {
 			if (s.length + r > e.length) return !1;
 			let t = e.length - s.length;
-			if (this.#w(e, s, n, t, 0)) l = s.length;
+			if (this.#T(e, s, n, t, 0)) l = s.length;
 			else {
-				if (e[e.length - 1] !== `` || r + s.length === e.length || (t--, !this.#w(e, s, n, t, 0))) return !1;
+				if (e[e.length - 1] !== `` || r + s.length === e.length || (t--, !this.#T(e, s, n, t, 0))) return !1;
 				l = s.length + 1;
 			}
 		}
@@ -19456,9 +19462,9 @@ var $ = class {
 			}
 			return n || t;
 		}
-		return !!this.#C(e, c, e.length - l, r, 0, n, 0, !!l, Array(c.length).fill(-1));
+		return !!this.#w(e, c, e.length - l, r, 0, n, 0, !!l, Array(c.length).fill(-1));
 	}
-	#S(e, t, n) {
+	#C(e, t, n) {
 		let r = this.#u.get(e);
 		r || (r = [], this.#u.set(e, r));
 		let i = n * 2 + +!!t, a = r[i];
@@ -19476,7 +19482,7 @@ var $ = class {
 		};
 		return r[i] = h, h;
 	}
-	#C(e, t, n, r, i, a, o, s, c) {
+	#w(e, t, n, r, i, a, o, s, c) {
 		let l = t[i];
 		if (!l) {
 			if (a) return r >= n || r === n - 1 && e[r] === ``;
@@ -19490,8 +19496,8 @@ var $ = class {
 		let [u, d] = l, f = a ? n : n - d;
 		for (; r <= f;) {
 			if (r <= c[i]) return !1;
-			if (c[i] = r, this.#w(e, u, a, r, 0, r + u.length) && o < this.maxGlobstarRecursion) {
-				let l = this.#C(e, t, n, r + u.length, i + 1, a, o + 1, s, c);
+			if (c[i] = r, this.#T(e, u, a, r, 0, r + u.length) && o < this.maxGlobstarRecursion) {
+				let l = this.#w(e, t, n, r + u.length, i + 1, a, o + 1, s, c);
 				if (l !== !1) return l;
 			}
 			if (r === f) break;
@@ -19501,7 +19507,7 @@ var $ = class {
 		}
 		return a || null;
 	}
-	#w(e, t, n, r, i, a = e.length) {
+	#T(e, t, n, r, i, a = e.length) {
 		let o, s, c, l;
 		for (o = r, s = i, l = Math.min(a, e.length), c = t.length; o < l && s < c; o++, s++) {
 			let n = t[s], r = e[o];
@@ -19515,7 +19521,7 @@ var $ = class {
 	braceExpand() {
 		return q(this.pattern, this.options);
 	}
-	#T() {
+	#E() {
 		let { pattern: e } = this;
 		if (this.options.nobrace) return this.braceExpand();
 		let t = 57344;
@@ -19549,7 +19555,7 @@ var $ = class {
 			...s && { rangeMark: s }
 		}), this.#s.set(e, l)), l;
 	}
-	#E(e) {
+	#D(e) {
 		return this.preserveMultipleSlashes ? e.split(`/`) : this.isWindows && /^\/\/[^/]+/.test(e) ? [``, ...e.split(/\/+/)] : e.split(/\/+/);
 	}
 	match(e, t = this.partial) {
@@ -19566,11 +19572,11 @@ var $ = class {
 			}
 			r = this.#v(e);
 		}
-		let i = r.parts, a = this.#n ? r.resolved ??= this.#y(i) : i, o = this.set, s = i[i.length - 1];
+		let i = r.parts, a = this.#n ? r.resolved ??= this.#b(i) : i, o = this.set, s = i[i.length - 1];
 		if (!s) for (let e = i.length - 2; !s && e >= 0; e--) s = i[e];
 		for (let e = 0; e < o.length; e++) {
 			let r = o[e], c = t ? void 0 : this.#a[e];
-			if (c === `base` ? J(r[0], s) : c ? this.#h(a, r, c) : n.matchBase && r.length === 1 ? this.#b([s], [s], r, t) : this.#b(i, a, r, t)) return n.flipNegate ? !0 : !this.negate;
+			if (c === `base` ? J(r[0], s) : c ? this.#h(a, r, c) : n.matchBase && r.length === 1 ? this.#x([s], [s], r, t) : this.#x(i, a, r, t)) return n.flipNegate ? !0 : !this.negate;
 		}
 		return !n.flipNegate && this.negate;
 	}
