@@ -18061,7 +18061,7 @@ function match(patterns, itemPath) {
 function partialMatch(patterns, itemPath) {
 	return patterns.some((x) => !x.negate && x.partialMatch(itemPath));
 }
-// node_modules/.pnpm/minimatch@11.0.19/node_modules/minimatch/dist/esm/index.min.js
+// node_modules/.pnpm/minimatch@11.0.20/node_modules/minimatch/dist/esm/index.min.js
 const e = (e, r, i) => {
 	let a = e instanceof RegExp ? t(e, i) : e, o = r instanceof RegExp ? t(r, i) : r, s = a !== null && o != null && n(a, o, i);
 	return s && {
@@ -18932,26 +18932,38 @@ const ni = (e, t) => {
 	return (r) => (n ??= dr(e, t)).match(r);
 };
 R.filter = ni;
-const K = (e, t = {}) => Object.assign({}, e, t);
+const K = (e, t = {}) => {
+	let n = {};
+	for (let r of [e, t]) for (let e in r) {
+		let t = r[e];
+		e === `__proto__` ? Object.assign(n, { [e]: t }) : n[e] = t;
+	}
+	return n;
+};
 const ri = (e) => {
-	if (!e || typeof e != `object` || !Object.keys(e).length) return R;
-	let t = R;
-	return Object.assign((n, r, i = {}) => t(n, r, K(e, i)), {
-		Minimatch: class extends t.Minimatch {
+	let t = !0;
+	if (e && typeof e == `object`) for (let n in e) {
+		t = !1;
+		break;
+	}
+	if (t) return R;
+	let n = R;
+	return Object.assign((t, r, i = {}) => n(t, r, K(e, i)), {
+		Minimatch: class extends n.Minimatch {
 			constructor(t, n = {}) {
 				super(t, K(e, n));
 			}
-			static defaults(n) {
-				return t.defaults(K(e, n)).Minimatch;
+			static defaults(t) {
+				return n.defaults(K(e, t)).Minimatch;
 			}
 		},
-		unescape: (n, r = {}) => t.unescape(n, K(e, r)),
-		escape: (n, r = {}) => t.escape(n, K(e, r)),
-		filter: (n, r = {}) => t.filter(n, K(e, r)),
-		defaults: (n) => t.defaults(K(e, n)),
-		braceExpand: (n, r = {}) => t.braceExpand(n, K(e, r)),
-		match: (n, r, i = {}) => t.match(n, r, K(e, i)),
-		sep: t.sep,
+		unescape: (t, r = {}) => n.unescape(t, K(e, r)),
+		escape: (t, r = {}) => n.escape(t, K(e, r)),
+		filter: (t, r = {}) => n.filter(t, K(e, r)),
+		defaults: (t) => n.defaults(K(e, t)),
+		braceExpand: (t, r = {}) => n.braceExpand(t, K(e, r)),
+		match: (t, r, i = {}) => n.match(t, r, K(e, i)),
+		sep: n.sep,
 		GLOBSTAR: G
 	});
 };
