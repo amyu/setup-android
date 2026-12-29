@@ -18061,7 +18061,7 @@ function match(patterns, itemPath) {
 function partialMatch(patterns, itemPath) {
 	return patterns.some((x) => !x.negate && x.partialMatch(itemPath));
 }
-// node_modules/.pnpm/minimatch@11.0.20/node_modules/minimatch/dist/esm/index.min.js
+// node_modules/.pnpm/minimatch@11.0.21/node_modules/minimatch/dist/esm/index.min.js
 const e = (e, r, i) => {
 	let a = e instanceof RegExp ? t(e, i) : e, o = r instanceof RegExp ? t(r, i) : r, s = a !== null && o != null && n(a, o, i);
 	return s && {
@@ -18824,7 +18824,7 @@ const P = (e, { windowsPathsNoEscape: t = !1, allowWindowsEscape: n, magicalBrac
 	return i && e.startsWith(`@(!)`) ? `!` + P(e.slice(4), {
 		windowsPathsNoEscape: i,
 		magicalBraces: r
-	}) : r ? i ? e.replace(/\[([^/\\])\]/g, `$1`) : e.replace(/\\.|\[([^/\\])\]/g, (e, t) => t ?? e).replace(/\\([^/])/g, `$1`) : i ? e.replace(/\[([^/\\{}])\]/g, `$1`) : e.replace(/\\.|\[([^/\\{}])\]/g, (e, t) => t ?? e).replace(/\\([^/{}])/g, `$1`);
+	}) : r ? i ? e.replace(/\[([^/\\])\]/gu, `$1`) : e.replace(/\\.|\[([^/\\])\]/gu, (e, t) => t ?? e).replace(/\\([^/])/g, `$1`) : i ? e.replace(/\[([^/\\{}])\]/gu, `$1`) : e.replace(/\\.|\[([^/\\{}])\]/gu, (e, t) => t ?? e).replace(/\\([^/{}])/g, `$1`);
 };
 const F = 1e5;
 const I = (e) => Number.isFinite(e) ? e : void 0;
