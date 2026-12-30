@@ -16,6 +16,8 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/create-github-app-token@v3.5.0'
         - 'renovatebot/github-action@v48.0.4'
+    '.github/workflows/retry-macos.yml':
+        - 'actions/github-script@v9.0.0'
     '.github/workflows/test.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.3.0'
