@@ -2947,30 +2947,30 @@ var require_llhttp_simd_wasm = /* @__PURE__ */ __commonJSMin(((exports, module) 
 }));
 // node_modules/.pnpm/undici@6.29.1/node_modules/undici/lib/web/fetch/constants.js
 var require_constants$3 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
-	const corsSafeListedMethods = [
+	const corsSafeListedMethods = /** @type {const} */ ([
 		"GET",
 		"HEAD",
 		"POST"
-	];
+	]);
 	const corsSafeListedMethodsSet = new Set(corsSafeListedMethods);
-	const nullBodyStatus = [
+	const nullBodyStatus = /** @type {const} */ ([
 		101,
 		204,
 		205,
 		304
-	];
-	const redirectStatus = [
+	]);
+	const redirectStatus = /** @type {const} */ ([
 		301,
 		302,
 		303,
 		307,
 		308
-	];
+	]);
 	const redirectStatusSet = new Set(redirectStatus);
 	/**
 	* @see https://fetch.spec.whatwg.org/#block-bad-port
 	*/
-	const badPorts = [
+	const badPorts = /** @type {const} */ ([
 		"1",
 		"7",
 		"9",
@@ -3053,12 +3053,12 @@ var require_constants$3 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		"6679",
 		"6697",
 		"10080"
-	];
+	]);
 	const badPortsSet = new Set(badPorts);
 	/**
 	* @see https://w3c.github.io/webappsec-referrer-policy/#referrer-policies
 	*/
-	const referrerPolicy = [
+	const referrerPolicy = /** @type {const} */ ([
 		"",
 		"no-referrer",
 		"no-referrer-when-downgrade",
@@ -3068,63 +3068,63 @@ var require_constants$3 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		"origin-when-cross-origin",
 		"strict-origin-when-cross-origin",
 		"unsafe-url"
-	];
+	]);
 	const referrerPolicySet = new Set(referrerPolicy);
-	const requestRedirect = [
+	const requestRedirect = /** @type {const} */ ([
 		"follow",
 		"manual",
 		"error"
-	];
-	const safeMethods = [
+	]);
+	const safeMethods = /** @type {const} */ ([
 		"GET",
 		"HEAD",
 		"OPTIONS",
 		"TRACE"
-	];
+	]);
 	const safeMethodsSet = new Set(safeMethods);
-	const requestMode = [
+	const requestMode = /** @type {const} */ ([
 		"navigate",
 		"same-origin",
 		"no-cors",
 		"cors"
-	];
-	const requestCredentials = [
+	]);
+	const requestCredentials = /** @type {const} */ ([
 		"omit",
 		"same-origin",
 		"include"
-	];
-	const requestCache = [
+	]);
+	const requestCache = /** @type {const} */ ([
 		"default",
 		"no-store",
 		"reload",
 		"no-cache",
 		"force-cache",
 		"only-if-cached"
-	];
+	]);
 	/**
 	* @see https://fetch.spec.whatwg.org/#request-body-header-name
 	*/
-	const requestBodyHeader = [
+	const requestBodyHeader = /** @type {const} */ ([
 		"content-encoding",
 		"content-language",
 		"content-location",
 		"content-type",
 		"content-length"
-	];
+	]);
 	/**
 	* @see https://fetch.spec.whatwg.org/#enumdef-requestduplex
 	*/
-	const requestDuplex = ["half"];
+	const requestDuplex = /** @type {const} */ (["half"]);
 	/**
 	* @see http://fetch.spec.whatwg.org/#forbidden-method
 	*/
-	const forbiddenMethods = [
+	const forbiddenMethods = /** @type {const} */ ([
 		"CONNECT",
 		"TRACE",
 		"TRACK"
-	];
+	]);
 	const forbiddenMethodsSet = new Set(forbiddenMethods);
-	const subresource = [
+	const subresource = /** @type {const} */ ([
 		"audio",
 		"audioworklet",
 		"font",
@@ -3137,7 +3137,7 @@ var require_constants$3 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 		"video",
 		"xslt",
 		""
-	];
+	]);
 	module.exports = {
 		subresource,
 		forbiddenMethods,
@@ -3864,6 +3864,7 @@ var require_util$6 = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			"sha512"
 		];
 		supportedHashes = crypto.getHashes().filter((hash) => possibleRelevantHashes.includes(hash));
+		/* c8 ignore next 3 */
 	} catch {}
 	function responseURL(response) {
 		const urlList = response.urlList;
@@ -14358,6 +14359,7 @@ var require_frame = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	let bufIdx = BUFFER_SIZE;
 	try {
 		crypto = __require("node:crypto");
+		/* c8 ignore next 3 */
 	} catch {
 		crypto = { randomFillSync: function randomFillSync(buffer, _offset, _size) {
 			for (let i = 0; i < buffer.length; ++i) buffer[i] = Math.random() * 255 | 0;
@@ -14435,6 +14437,7 @@ var require_connection = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	let crypto;
 	try {
 		crypto = __require("node:crypto");
+		/* c8 ignore next 3 */
 	} catch {}
 	/**
 	* @see https://websockets.spec.whatwg.org/#concept-websocket-establish
@@ -18020,24 +18023,7 @@ const e = (e, t, n) => {
 		r.length && o !== void 0 && (s = [a, o]);
 	}
 	return s;
-};
-const t = `\0SLASH` + Math.random().toFixed(16) + ``;
-const n = `\0OPEN` + Math.random().toFixed(16) + ``;
-const r = `\0CLOSE` + Math.random().toFixed(16) + ``;
-const i = `\0COMMA` + Math.random().toFixed(16) + ``;
-const a = `\0PERIOD` + Math.random().toFixed(16) + ``;
-const o = `\0RCLOS` + Math.random().toFixed(16) + ``;
-const s = new RegExp(t, `g`);
-const c = new RegExp(n, `g`);
-const l = new RegExp(r, `g`);
-const u = new RegExp(i, `g`);
-const d = new RegExp(a, `g`);
-const f = new RegExp(o, `g`);
-const p = /\\\\/g;
-const m = /\\{/g;
-const h = /\\}/g;
-const g = /\\,/g;
-const _ = /\\\./g;
+}, t = `\0SLASH` + Math.random().toFixed(16) + ``, n = `\0OPEN` + Math.random().toFixed(16) + ``, r = `\0CLOSE` + Math.random().toFixed(16) + ``, i = `\0COMMA` + Math.random().toFixed(16) + ``, a = `\0PERIOD` + Math.random().toFixed(16) + ``, o = `\0RCLOS` + Math.random().toFixed(16) + ``, s = new RegExp(t, `g`), c = new RegExp(n, `g`), l = new RegExp(r, `g`), u = new RegExp(i, `g`), d = new RegExp(a, `g`), f = new RegExp(o, `g`), p = /\\\\/g, m = /\\{/g, h = /\\}/g, g = /\\,/g, _ = /\\\./g;
 function v(e) {
 	return isNaN(e) ? e.charCodeAt(0) : parseInt(e, 10);
 }
@@ -18086,8 +18072,7 @@ function ne(e, t) {
 	}
 	return !1;
 }
-const re = /^[-+]?\d+\.\.[-+]?\d+(?:\.\.[-+]?\d+)?$/;
-const ie = /^[a-zA-Z]\.\.[a-zA-Z](?:\.\.[-+]?\d+)?$/;
+const re = /^[-+]?\d+\.\.[-+]?\d+(?:\.\.[-+]?\d+)?$/, ie = /^[a-zA-Z]\.\.[a-zA-Z](?:\.\.[-+]?\d+)?$/;
 function ae(e, t, n) {
 	if (e.indexOf(`..`) === -1 || (n.remaining -= e.length, n.remaining < 0)) return `none`;
 	let r = [], i = !1;
@@ -18317,9 +18302,7 @@ const O = (e, t) => e === t ? {
 } : {
 	t: `class`,
 	re: RegExp(`^[${e}-${t}]$`)
-};
-const de = (e, t) => t.map((t) => [O(e, e), ...t]);
-const k = (e, t) => {
+}, de = (e, t) => t.map((t) => [O(e, e), ...t]), k = (e, t) => {
 	let n = 0;
 	for (; n < e.length && e[n] === t[n];) n++;
 	if (n) {
@@ -18331,8 +18314,7 @@ const k = (e, t) => {
 	a !== s && l.push(...de(r++, k(a, c)));
 	let u = o === c ? [] : de(i--, k(s, o));
 	return r <= i && l.push([O(r, i), ...Array.from(a, () => O(0, 9))]), l.push(...u), l;
-};
-const et = (e, t, n) => {
+}, et = (e, t, n) => {
 	if (n) return k(String(e).padStart(n, `0`), String(t).padStart(n, `0`));
 	let r = [];
 	for (let n = String(e).length; n <= String(t).length; n++) {
@@ -18340,8 +18322,7 @@ const et = (e, t, n) => {
 		r.push(...k(String(i), String(a)));
 	}
 	return r;
-};
-const tt = (e, t) => {
+}, tt = (e, t) => {
 	let n = Number(e), r = Number(t);
 	if (!Number.isSafeInteger(n) || !Number.isSafeInteger(r)) return;
 	n > r && ([n, r] = [r, n]);
@@ -18354,8 +18335,7 @@ const tt = (e, t) => {
 		}, ...e]));
 	}
 	return r >= 0 && a.push(...et(Math.max(n, 0), r, i)), a;
-};
-const nt = {
+}, nt = {
 	"[:alnum:]": [`\\p{L}\\p{Nl}\\p{Nd}`],
 	"[:alpha:]": [`\\p{L}\\p{Nl}`],
 	"[:ascii:]": [`\\x00-\\x7f`],
@@ -18370,10 +18350,7 @@ const nt = {
 	"[:upper:]": [`\\p{Lu}`],
 	"[:word:]": [`\\p{L}\\p{Nl}\\p{Nd}\\p{Pc}`],
 	"[:xdigit:]": [`A-Fa-f0-9`]
-};
-const A = (e) => e.replace(/[[\]\\^-]/g, `\\$&`);
-const j = /$./;
-const rt = (e, t, n = !1, r) => {
+}, A = (e) => e.replace(/[[\]\\^-]/g, `\\$&`), j = /$./, rt = (e, t, n = !1, r) => {
 	let i = (e) => {
 		let t = r ? e.normalize(r) : e;
 		return [...t].length === 1 ? t : e;
@@ -18409,31 +18386,23 @@ const rt = (e, t, n = !1, r) => {
 	if (!o.length && !s.length) return [j, e.length - a];
 	let m = `[` + (d ? `^` : ``) + o.join(``) + `]`, h = `[` + (d ? `` : `^`) + s.join(``) + `]`, g = `^` + (o.length && s.length ? `(` + m + `|` + h + `)` : o.length ? m : h);
 	return [new RegExp(g, n ? `iu` : `u`), f - a];
-};
-const it = {
+}, it = {
 	t: `match`,
 	id: 0
-};
-const M = (e) => ({
+}, M = (e) => ({
 	t: `lit`,
 	ch: e
-});
-const at = (e) => e.replace(/[\\^$.*+?()[\]{}|/]/g, `\\$&`);
-const ot = (e) => RegExp(`^${at(e)}$`, `iu`);
-const N = /* @__PURE__ */ new Map();
-const st = (e) => {
+}), at = (e) => e.replace(/[\\^$.*+?()[\]{}|/]/g, `\\$&`), ot = (e) => RegExp(`^${at(e)}$`, `iu`), N = /* @__PURE__ */ new Map(), st = (e) => {
 	let t = N.get(e);
 	return t || (t = ot(e), N.size >= 1e3 && N.clear(), N.set(e, t)), t;
-};
-const ct = (e, t) => {
+}, ct = (e, t) => {
 	if (t === e.ch) return !0;
 	if (!e.re) return !1;
 	let n = t.charCodeAt(0);
 	if (n >= 128) return e.re.test(t);
 	let r = e.ascii ??= /* @__PURE__ */ new Uint8Array(128);
 	return r[n] ||= e.re.test(t) ? 1 : 2, r[n] === 1;
-};
-const lt = (e, t, n, r, i) => {
+}, lt = (e, t, n, r, i) => {
 	let a = [];
 	for (let o = 0; o < e.length;) {
 		let s = String.fromCodePoint(e.codePointAt(o));
@@ -18472,14 +18441,12 @@ const lt = (e, t, n, r, i) => {
 		}
 	}
 	return a;
-};
-const ut = (e) => {
+}, ut = (e) => {
 	let t = /* @__PURE__ */ new Map(), n = [];
 	return e.forEach((e, r) => {
 		e.t === `open` ? n.push(r) : e.t === `close` && n.length && t.set(n.pop(), r);
 	}), t;
-};
-const dt = (e, t, n, r, i) => {
+}, dt = (e, t, n, r, i) => {
 	let a = [], o = [a];
 	for (let s = n; s < r; s++) {
 		let n = e[s], r = t.get(s);
@@ -18493,8 +18460,7 @@ const dt = (e, t, n, r, i) => {
 		} else n.t === `bar` && !i ? o.push(a = []) : n.t === `open` ? a.push(M(n.type), M(`(`)) : n.t === `bar` ? a.push(M(`|`)) : n.t === `close` ? a.push(M(`)`)) : a.push(n);
 	}
 	return o;
-};
-const en = (e, t) => {
+}, en = (e, t) => {
 	let n = [], r = ``, i = () => {
 		for (let e of r.normalize(t)) n.push(M(e));
 		r = ``;
@@ -18504,8 +18470,7 @@ const en = (e, t) => {
 		alts: a.alts.map((e) => en(e, t))
 	} : a));
 	return i(), n;
-};
-const tn = (e, t) => {
+}, tn = (e, t) => {
 	let n = 1, r = (e) => ({
 		t: `split`,
 		id: n++,
@@ -18549,8 +18514,7 @@ const tn = (e, t) => {
 		return s.out.push(a, c), e.type === `*` ? s : c;
 	};
 	return [i(e, it), n];
-};
-const nn = (e) => {
+}, nn = (e) => {
 	let t = [], n = /* @__PURE__ */ new Set(), r = (e) => e.t === `match` ? `match` : String(e.id), i = (e, a) => {
 		if (e.t === `match` || n.has(e)) return;
 		n.add(e);
@@ -18587,13 +18551,10 @@ var rn = class {
 		return !this.threads.length && !this.match && !this.runs.length;
 	}
 };
-let an = 0;
-let on = 0;
+let an = 0, on = 0;
 const P = (e = 1) => {
 	if ((an += e) > on) throw RangeError(`pattern is too complex to match`);
-};
-const sn = (e, t) => (P(), e.ids.length !== t.ids.length || e.runs.length !== t.runs.length || e.ids.some((e, n) => e !== t.ids[n]) ? !1 : e.runs.every((e) => t.runs.some((t) => t.neg === e.neg && sn(t.state, e.state))));
-const cn = (e) => ({
+}, sn = (e, t) => (P(), e.ids.length !== t.ids.length || e.runs.length !== t.runs.length || e.ids.some((e, n) => e !== t.ids[n]) ? !1 : e.runs.every((e) => t.runs.some((t) => t.neg === e.neg && sn(t.state, e.state)))), cn = (e) => ({
 	has: new Float64Array(e),
 	seen: new Float64Array(e),
 	gen: 0
@@ -18737,8 +18698,7 @@ const er = (e) => {
 		t.push(n);
 	}
 	return t;
-};
-const tr = (e, t, n, r) => {
+}, tr = (e, t, n, r) => {
 	let i = e.length - 1;
 	for (; i >= 0 && e[i].t !== `star`;) i--;
 	let a = 0, o = n, s = -1, c = 0;
@@ -18763,30 +18723,23 @@ const tr = (e, t, n, r) => {
 	}
 	for (; e[a]?.t === `star`;) a++;
 	return a === e.length;
-};
-const nr = (e) => {
+}, nr = (e) => {
 	let t = 0, n = 0;
 	for (let r of e) {
 		let [e, i] = rr(r);
 		t += e, n += i;
 	}
 	return [t, n];
-};
-const rr = (e) => {
+}, rr = (e) => {
 	if (e.t === `star`) return [0, 1 / 0];
 	if (e.t !== `ext`) return [1, 1];
 	if (e.type === `!`) return [0, 1 / 0];
 	let t = e.alts.map(nr), n = Math.min(...t.map((e) => e[0])), r = Math.max(...t.map((e) => e[1])), i = r === 0 ? 0 : 1 / 0;
 	return e.type === `@` ? [n, r] : e.type === `?` ? [0, r] : e.type === `*` ? [0, i] : [n, i];
-};
-const ir = (e, t, n) => {
+}, ir = (e, t, n) => {
 	for (let r = 0; r < e.length; r++) if (!ct(e[r], t[n + r])) return !1;
 	return !0;
-};
-const ar = /[/\ud800-\udfff]/;
-const or = /[\ud800-\udfff]/;
-const F = (e) => or.test(e) ? [...e] : e;
-const sr = (e) => {
+}, ar = /[/\ud800-\udfff]/, or = /[\ud800-\udfff]/, F = (e) => or.test(e) ? [...e] : e, sr = (e) => {
 	if (e.includes(`/`)) throw Error(`can only match a single path portion, got: ` + e);
 };
 var cr = class {
@@ -18896,28 +18849,18 @@ var cr = class {
 const I = (e) => {
 	if (typeof e != `string`) throw TypeError(`invalid pattern`);
 	if (e.length > 65536) throw TypeError(`pattern is too long`);
-};
-const lr = (e, { windowsPathsNoEscape: t = !1, allowWindowsEscape: n, magicalBraces: r = !1 } = {}) => {
+}, lr = (e, { windowsPathsNoEscape: t = !1, allowWindowsEscape: n, magicalBraces: r = !1 } = {}) => {
 	let i = t || n === !1, a = r ? i ? e.replace(/[?*()[\]{}]/g, `[$&]`) : e.replace(/[?*()[\]\\{}]/g, `\\$&`) : i ? e.replace(/[?*()[\]]/g, `[$&]`) : e.replace(/[?*()[\]\\]/g, `\\$&`), o = a.charAt(0);
 	return o === `#` ? (i ? `[#]` : `\\#`) + a.slice(1) : o === `!` ? (i ? `@(!)` : `\\!`) + a.slice(1) : a;
-};
-const L = (e, { windowsPathsNoEscape: t = !1, allowWindowsEscape: n, magicalBraces: r = !0 } = {}) => {
+}, L = (e, { windowsPathsNoEscape: t = !1, allowWindowsEscape: n, magicalBraces: r = !0 } = {}) => {
 	let i = t || n === !1;
 	return i && e.startsWith(`@(!)`) ? `!` + L(e.slice(4), {
 		windowsPathsNoEscape: i,
 		magicalBraces: r
 	}) : r ? i ? e.replace(/\[([^/\\])\]/gu, `$1`) : e.replace(/\\.|\[([^/\\])\]/gu, (e, t) => t ?? e).replace(/\\([^/])/g, `$1`) : i ? e.replace(/\[([^/\\{}])\]/gu, `$1`) : e.replace(/\\.|\[([^/\\{}])\]/gu, (e, t) => t ?? e).replace(/\\([^/{}])/g, `$1`);
-};
-const R = 1e5;
-const z = (e) => Number.isFinite(e) ? e : void 0;
-const B = `allowWindowsEscape`;
-const V = (e, t, n) => (I(t), !n?.nocomment && t.charAt(0) === `#` ? !1 : ci(t, n).match(e));
-let H = /* @__PURE__ */ new Map();
-let ur = /* @__PURE__ */ new Map();
-let dr = 0;
-let ei = 0;
-const ti = 4096;
-const ni = (e) => {
+}, R = 1e5, z = (e) => Number.isFinite(e) ? e : void 0, B = `allowWindowsEscape`, V = (e, t, n) => (I(t), !n?.nocomment && t.charAt(0) === `#` ? !1 : ci(t, n).match(e));
+let H = /* @__PURE__ */ new Map(), ur = /* @__PURE__ */ new Map(), dr = 0, ei = 0;
+const ti = 4096, ni = (e) => {
 	let t = 0;
 	for (let n of e.globSet) if ((t += n.length + 1) > ti) return t;
 	let n = 0;
@@ -18926,9 +18869,7 @@ const ni = (e) => {
 		if (n > ti) return n;
 	}
 	return e.pattern.length + Math.max(t, n);
-};
-const ri = (e) => e === void 0 ? 0 : e ? 2 : 1;
-const ii = new Map(Object.keys({
+}, ri = (e) => e === void 0 ? 0 : e ? 2 : 1, ii = new Map(Object.keys({
 	nobrace: 0,
 	nocomment: 0,
 	nonegate: 0,
@@ -18944,9 +18885,7 @@ const ii = new Map(Object.keys({
 	flipNegate: 0,
 	preserveMultipleSlashes: 0,
 	windowsNoMagicRoot: 0
-}).map((e, t) => [e, 24 * 3 ** t]));
-const U = (e) => JSON.stringify(oi(e), (e, t) => typeof t == `string` ? `s` + t : typeof t == `number` && !Number.isFinite(t) ? `n` + t : t);
-const ai = (e) => {
+}).map((e, t) => [e, 24 * 3 ** t])), U = (e) => JSON.stringify(oi(e), (e, t) => typeof t == `string` ? `s` + t : typeof t == `number` && !Number.isFinite(t) ? `n` + t : t), ai = (e) => {
 	let t = 0, n = !1;
 	for (let r in e) {
 		let i = e[r];
@@ -18983,14 +18922,11 @@ const ai = (e) => {
 		}
 	}
 	return n ? t + 12 : t;
-};
-const oi = (e) => {
+}, oi = (e) => {
 	let t = Object.create(null);
 	for (let n in e) t[n] = e[n];
 	return t;
-};
-const si = {};
-const ci = (e, t) => {
+}, si = {}, ci = (e, t) => {
 	t ||= si;
 	let n = ai(t), r = H.get(n)?.get(e);
 	if (r) return r;
@@ -19000,9 +18936,7 @@ const ci = (e, t) => {
 	(dr >= 256 || ei + i > 32768) && (ur = H, H = /* @__PURE__ */ new Map(), dr = 0, ei = 0);
 	let a = H.get(n);
 	return a || H.set(n, a = /* @__PURE__ */ new Map()), a.set(e, r), dr++, ei += i, r;
-};
-const W = typeof process == `object` && process ? process.env?.__MINIMATCH_TESTING_PLATFORM__ || process.platform : `posix`;
-const li = {
+}, W = typeof process == `object` && process ? process.env?.__MINIMATCH_TESTING_PLATFORM__ || process.platform : `posix`, li = {
 	win32: { sep: `\\` },
 	posix: { sep: `/` }
 };
@@ -19021,8 +18955,7 @@ const K = (e, t = {}) => {
 		e === `__proto__` ? Object.assign(n, { [e]: t }) : n[e] = t;
 	}
 	return n;
-};
-const ea = (e) => {
+}, ea = (e) => {
 	let t = !0;
 	if (e && typeof e == `object`) for (let n in e) {
 		t = !1;
@@ -19056,8 +18989,7 @@ const q = (e, t = {}) => {
 	return (t.windowsPathsNoEscape || t[B] === !1) && (n = n.replace(/\[([{}])\]/g, `[\\$1]`)), C(n, { max: z(t.braceExpandMax) });
 };
 V.braceExpand = q;
-const ta = /(?<![\\$])\{(-?\d+)\.\.(-?\d+)\}/g;
-const na = (e, t) => {
+const ta = /(?<![\\$])\{(-?\d+)\.\.(-?\d+)\}/g, na = (e, t) => {
 	let n = [];
 	for (let r = 0; r < e.length; r++) {
 		let i = e.charAt(r);
@@ -19067,14 +18999,12 @@ const na = (e, t) => {
 		} else e.charAt(r + 1) === `(` && `!?+*@`.includes(i) ? (n.push(i), r++) : i === `)` && n.pop();
 	}
 	return !1;
-};
-const ra = (e, t, n = {}) => {
+}, ra = (e, t, n = {}) => {
 	let r = new $(t, n);
 	return e = e.filter((e) => r.match(e)), r.options.nonull && !e.length && e.push(t), e;
 };
 V.match = ra;
-const ia = /[?*]|[+@!]\(.*?\)|\[|\]/;
-const aa = (e, t) => {
+const ia = /[?*]|[+@!]\(.*?\)|\[|\]/, aa = (e, t) => {
 	let n = t + 1;
 	(e.charAt(n) === `!` || e.charAt(n) === `^`) && n++;
 	let r = !1;
@@ -19084,8 +19014,7 @@ const aa = (e, t) => {
 		r = !0, t === `\\` && n++;
 	}
 	return -1;
-};
-const oa = (e, t) => {
+}, oa = (e, t) => {
 	if (!t && /^[?*+@]\(\)$/.test(e)) return e;
 	let n = ``;
 	for (let r = 0; r < e.length; r++) {
@@ -19105,19 +19034,16 @@ const oa = (e, t) => {
 		else n += i;
 	}
 	return n;
-};
-const sa = (e) => {
+}, sa = (e) => {
 	let t = 0;
 	for (let n = 0; n < e.length - 1; n++) {
 		let r = e.charAt(n);
 		r === `\\` ? n++ : `+@!?*`.includes(r) && e.charAt(n + 1) === `(` && (t++, n++);
 	}
 	return t;
-};
-const ca = (e) => {
+}, ca = (e) => {
 	if (sa(e) > 256) throw TypeError(`pattern has too many extglobs`);
-};
-const la = (e) => {
+}, la = (e) => {
 	if (/^[?*+@]\(\)$/.test(e) || e.includes(`[:`)) return !1;
 	let t = 0;
 	for (let n = 0; n < e.length; n++) {
@@ -19135,20 +19061,12 @@ const la = (e) => {
 	}
 	return !t;
 };
-let ua;
-let da;
-const J = (e, t) => typeof e == `string` ? t === e : t !== `` && e.testUnchecked(t);
-const eo = (e, t, n, r, i) => J(e, t) ? n : r !== void 0 && J(e, r) ? i : -1;
-const to = (e) => e === `.` || e === `..`;
-const no = (e) => typeof e == `string` && /^[a-z]:$/i.test(e);
-const Y = (e) => typeof e == `string` && /^unc$/i.test(e);
-const ro = (e) => {
+let ua, da;
+const J = (e, t) => typeof e == `string` ? t === e : t !== `` && e.testUnchecked(t), eo = (e, t, n, r, i) => J(e, t) ? n : r !== void 0 && J(e, r) ? i : -1, to = (e) => e === `.` || e === `..`, no = (e) => typeof e == `string` && /^[a-z]:$/i.test(e), Y = (e) => typeof e == `string` && /^unc$/i.test(e), ro = (e) => {
 	if (e[0] !== `` || e[1] !== ``) return -1;
 	let t = e[2] === `?` ? Y(e[3]) ? 4 : -1 : 2, n = e[t], r = e[t + 1];
 	return t !== -1 && n !== void 0 && n !== `` && n !== G && r !== void 0 && r !== `` && r !== G ? t : -1;
-};
-const X = (e, t) => !to(e) && (t || !e.startsWith(`.`));
-const Z = (e, t, n, r, i) => {
+}, X = (e, t) => !to(e) && (t || !e.startsWith(`.`)), Z = (e, t, n, r, i) => {
 	for (let a = t; a < n;) {
 		if (e.charCodeAt(a) === 46) {
 			if (!r) return !0;
@@ -19160,15 +19078,11 @@ const Z = (e, t, n, r, i) => {
 		for (a = t + 1; a < n && Q(e.charCodeAt(a), i);) a++;
 	}
 	return !1;
-};
-const Q = (e, t) => t === `/` ? e === 47 : t === `\\` ? e === 92 : e === 47 || e === 92;
-const io = (e, t, n) => {
+}, Q = (e, t) => t === `/` ? e === 47 : t === `\\` ? e === 92 : e === 47 || e === 92, io = (e, t, n) => {
 	if (n !== `both`) return e.indexOf(n, t);
 	let r = e.indexOf(`/`, t), i = e.indexOf(`\\`, t);
 	return r === -1 ? i : i === -1 ? r : Math.min(r, i);
-};
-const ao = (e, t, n) => n === `both` ? Math.max(e.lastIndexOf(`/`, t), e.lastIndexOf(`\\`, t)) : e.lastIndexOf(n, t);
-const oo = {};
+}, ao = (e, t, n) => n === `both` ? Math.max(e.lastIndexOf(`/`, t), e.lastIndexOf(`\\`, t)) : e.lastIndexOf(n, t), oo = {};
 var $ = class {
 	options;
 	set;
@@ -27401,7 +27315,6 @@ function convertHttpClient(requestPolicyClient) {
 		return toPipelineResponse(await requestPolicyClient.sendRequest(toWebResourceLike(request, { createProxy: true })));
 	} };
 }
-// node_modules/.pnpm/fast-xml-parser@5.12.1/node_modules/fast-xml-parser/src/util.js
 const regexName = /* @__PURE__ */ new RegExp("^[:A-Za-z_\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD][:A-Za-z_\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD\\-.\\d\\u00B7\\u0300-\\u036F\\u203F-\\u2040]*$");
 function getAllMatches(string, regex) {
 	const matches = [];
@@ -32575,7 +32488,15 @@ var BaseRequestPolicy = class {
 	/**
 	* The main method to implement that manipulates a request/response.
 	*/
-	constructor(_nextPolicy, _options) {
+	constructor(
+	/**
+	* The next policy in the pipeline. Each policy is responsible for executing the next one if the request is to continue through the pipeline.
+	*/
+	_nextPolicy, 
+	/**
+	* The options that can be passed to a given request policy.
+	*/
+	_options) {
 		this._nextPolicy = _nextPolicy;
 		this._options = _options;
 	}
@@ -53689,11 +53610,7 @@ var require_assert = /* @__PURE__ */ __commonJSMin(((exports) => {
 		throw new Error(msg !== null && msg !== void 0 ? msg : "Unexpected object: " + value);
 	}
 	exports.assertNever = assertNever;
-	const FLOAT32_MAX = 34028234663852886e22;
-	const FLOAT32_MIN = -34028234663852886e22;
-	const UINT32_MAX = 0xffffffff;
-	const INT32_MAX = 0x7fffffff;
-	const INT32_MIN = -0x80000000;
+	const FLOAT32_MAX = 34028234663852886e22, FLOAT32_MIN = -34028234663852886e22, UINT32_MAX = 0xffffffff, INT32_MAX = 0x7fffffff, INT32_MIN = -0x80000000;
 	function assertInt32(arg) {
 		if (typeof arg !== "number") throw new Error("invalid int 32: " + typeof arg);
 		if (!Number.isInteger(arg) || arg > INT32_MAX || arg < INT32_MIN) throw new Error("invalid int 32: " + arg);
@@ -53948,8 +53865,7 @@ var require_json_format_contract = /* @__PURE__ */ __commonJSMin(((exports) => {
 		enumAsInteger: false,
 		useProtoFieldName: false,
 		prettySpaces: 0
-	};
-	const defaultsRead = { ignoreUnknownFields: false };
+	}, defaultsRead = { ignoreUnknownFields: false };
 	/**
 	* Make options for reading JSON data from partial options.
 	*/
