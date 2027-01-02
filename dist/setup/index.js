@@ -18007,7 +18007,7 @@ var MatchKind;
 	MatchKind[MatchKind["All"] = 3] = "All";
 })(MatchKind || (MatchKind = {}));
 process.platform;
-// node_modules/.pnpm/minimatch@11.0.25/node_modules/minimatch/dist/esm/index.min.js
+// node_modules/.pnpm/minimatch@11.0.27/node_modules/minimatch/dist/esm/index.min.js
 const e = (e, t, n) => {
 	let r, i, a, o, s, c = n.indexOf(e), l = n.indexOf(t, c + 1), u = c;
 	if (c >= 0 && l > 0) {
@@ -18993,11 +18993,7 @@ const G = (e, t = {}) => {
 	});
 };
 B.defaults = ta;
-const K = (e, t = {}) => {
-	if (I(e), t.nobrace || !/\{(?:(?!\{).)*\}/.test(e)) return [e];
-	let n = e.replace(/\\\\/g, `\\\\\\\\`);
-	return (t.windowsPathsNoEscape || t[ur] === !1) && (n = n.replace(/\[([{}])\]/g, `[\\$1]`)), C(n, { max: z(t.braceExpandMax) });
-};
+const K = (e, t = {}) => (I(e), t.nobrace || !/\{(?:(?!\{).)*\}/s.test(e) ? [e] : C(t.windowsPathsNoEscape || t[ur] === !1 ? e.replace(/\\/g, `\\\\`).replace(/\[([{}])\]/g, `[\\$1]`) : e.replace(/\\\\/g, `\\\\\\\\`), { max: z(t.braceExpandMax) }));
 B.braceExpand = K;
 const na = /(?<![\\$])\{(-?\d+)\.\.(-?\d+)\}/g, ra = (e, t) => {
 	let n = [];
@@ -19573,7 +19569,10 @@ var $ = class {
 		if (e === `**`) return W;
 		if (e === ``) return ``;
 		let { nocase: n, nocaseMagicOnly: r, noext: i = !1, dot: a, normalize: o } = t, s = this.#l, c = s && e.includes(s) ? void 0 : sa(e, i);
-		if (c !== void 0 && (!n || r || e.toUpperCase() === e.toLowerCase())) return this.#d(c);
+		if (c !== void 0) {
+			let e = this.#d(c);
+			if (!n || r || e.toUpperCase() === e.toLowerCase()) return e;
+		}
 		if (this.#c) return oo;
 		let l = this.#s.get(e);
 		return l || (i || la(e), l = new cr(e, {
